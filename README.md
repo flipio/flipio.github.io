@@ -172,7 +172,7 @@ One-time setup, in order. None of it is needed to build or run locally.
 
 1. Cloudflare dashboard, API Tokens: create a token from the "Edit Cloudflare Workers" template. If the permission list has no D1 entry, add Account, D1, Edit.
 2. GitHub repository, Settings, Secrets and variables, Actions: add secrets `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (`npx wrangler whoami` prints it).
-3. GitHub repository, Settings, Pages: unpublish the site, so GitHub stops building `master` with Jekyll. `flipio.github.io` stops answering.
+3. GitHub repository, Settings, Pages: set the source to "GitHub Actions", so GitHub stops building `master` with Jekyll. Pages cannot be switched off for a repository named `<user>.github.io`; with no workflow publishing to it, `flipio.github.io` answers 404. Other repositories' sites under `flipio.github.io/<repo>/` are not affected.
 4. Merge `next` into `master`. The deploy workflow publishes it.
 
 **5. Clean up.** Delete the old server.

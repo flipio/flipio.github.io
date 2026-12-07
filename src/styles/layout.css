@@ -1,6 +1,6 @@
 /* filipjelic.com: the layout values the design sets in inline style attributes, as classes.
    Same values, same tokens. Load after site.css.
-   The page-top space and the stacked hero are the owner's later changes. */
+   The page-top space, the stacked hero and the hero's top alignment are the owner's later changes. */
 
 /* Frame: a full-height column. The shell grows to fill it, so the footer sits at the bottom. */
 .fj-frame {
@@ -45,7 +45,8 @@
 }
 
 /* Hero: the home page's intro and facts.
-   Narrow: one centred column, with the facts card as wide as the page. From 980px: intro left, facts right. */
+   Narrow: one centred column, with the facts card as wide as the page. From 980px: intro left, facts right,
+   both starting at the top. */
 .fj-hero {
   display: flex;
   flex-direction: column;
@@ -81,7 +82,7 @@
 @media (min-width: 980px) {
   .fj-hero {
     flex-direction: row;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: var(--space-16);
   }
   .fj-hero__intro {
