@@ -4,7 +4,7 @@ Source of [filipjelic.com](https://filipjelic.com): CV, blog and experiments. A 
 
 ## Commands
 
-Node 24 (see `.nvmrc`) and npm.
+Node 24 (see `.nvmrc`) and npm. Keep Node 24 up to date (`nvm install 24`): CI installs with the newest Node 24, and its npm can reject a lock file written by an older one.
 
 | Command | What it does |
 | --- | --- |
