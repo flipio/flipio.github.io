@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import photo from '@/assets/filip-jelic.jpg';
+import Facts from '@/components/Facts.astro';
+import PersonJsonLd from '@/components/PersonJsonLd.astro';
+import PostItem from '@/components/PostItem.astro';
+import Row from '@/components/Row.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Spans from '@/components/Spans.astro';
+import { cv } from '@/data/cv';
+import { mailto, site } from '@/data/site';
+import Base from '@/layouts/Base.astro';
+import { experimentUrl, getExperiments, listedExperiments } from '@/lib/experiments';
+import { getPosts } from '@/lib/posts';
+import { buildTimeline, currentRole, orgSince } from '@/lib/timeline';
+
+const role = currentRole(cv.experience);
+const since = orgSince(cv.experience);
+const timeline = buildTimeline(cv.experience, new Date());
+const latestPosts = (await getPosts()).slice(0, 3);
+const experiments = listedExperiments(await getExperiments());
+const roleInSentence = role.role.charAt(0).toLowerCase() + role.role.slice(1);
+const { github, linkedin } = site.social;
+---
+
+<Base current="home">
+  <PersonJsonLd slot="head" />
+
+  <header class="fj-hero">
+    <div class="fj-hero__intro">
+      <div class="fj-stack fj-stack--4">
+        <p class="label fj-now"><span class="fj-dot" aria-hidden="true"></span>Now · {roleInSentence} at {role.org}</p>
+        <div class="fj-hero__name">
+          <Image
+            src={photo}
+            alt={site.name}
+            width={48}
+            height={48}
+            densities={[1, 2]}
+            loading="eager"
+            class="fj-avatar"
+          />
+          <h1 class="display fj-flush">{site.name}</h1>
+        </div>
+      </div>
+      <p class="lead fj-flush">{site.home.lead}</p>
+      <div class="fj-actions">
+        <a class="fj-button fj-button--primary" href="/cv/">CV</a>
+        <a class="fj-button" href={mailto}>Email me</a>
+      </div>
+    </div>
+    <Facts
+      class="fj-hero__facts"
+      facts={[
+        { term: 'Now', text: `${role.role} at ${role.org}` },
+        { term: 'Since', text: since === role.start ? role.start : `${role.start} · at ${role.org} since ${since}` },
+        { term: 'Before', text: site.home.before },
+        { term: 'Focus', text: site.home.focus },
+        {
+          term: 'Elsewhere',
+          links: [github, linkedin].map((link) => ({ href: link.url, label: link.label, external: true })),
+        },
+      ]}
+    />
+  </header>
+
+  <section aria-labelledby="home-experience" class="fj-band">
+    <SectionHead id="home-experience" title="Experience" more={{ href: '/cv/', label: 'Full CV' }} />
+    <Spans segments={timeline} />
+  </section>
+
+  <main class="fj-columns">
+    <section aria-labelledby="home-writing" class="fj-columns__main">
+      <SectionHead id="home-writing" title="Writing" more={{ href: '/blog/', label: 'All posts' }} />
+      <div>
+        {latestPosts.map((post) => <PostItem post={post} />)}
+      </div>
+    </section>
+
+    <aside aria-labelledby="home-experiments" class="fj-columns__rail">
+      <SectionHead id="home-experiments" title="Experiments" more={{ href: '/experiments/', label: 'All experiments' }} />
+      <div>
+        {
+          experiments.map((experiment) => (
+            <Row
+              href={experimentUrl(experiment)}
+              title={experiment.data.title}
+              text={experiment.data.description}
+              meta={experiment.data.meta}
+            />
+          ))
+        }
+      </div>
+    </aside>
+  </main>
+</Base>

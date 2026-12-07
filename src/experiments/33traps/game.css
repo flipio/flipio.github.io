@@ -1,0 +1,206 @@
+/* 33 Traps: the board, its controls, the text input and the leaderboard.
+   Built from the design system's tokens and components. Every colour, space and radius is a token. */
+
+/* Play area: the game beside its leaderboard, stacked when the column is narrow */
+.fj-traps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+/* Game: status line, board, buttons, result */
+.fj-game {
+  flex: 0 1 328px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* Always one line, so the board under it stays put while the counts change */
+.fj-game__status-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fj-game__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Board: 7 columns of square holes, at most 328px wide, shrinking with the screen */
+.fj-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 328px;
+}
+.fj-board__off { aspect-ratio: 1; }
+
+/* Hole: a square button. Empty holes are outlined, pegs are filled. */
+.fj-hole {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  cursor: default;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+.fj-hole--peg {
+  background: var(--ink);
+  border-color: var(--ink);
+  cursor: pointer;
+}
+.fj-hole--selected {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.fj-hole--target {
+  background: var(--accent-soft);
+  border-color: var(--accent-text);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .fj-hole--peg:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+  .fj-hole--selected:hover { box-shadow: none; }
+  .fj-hole--target:hover { box-shadow: inset 0 0 0 1px var(--accent-text); }
+}
+.fj-board--over .fj-hole { cursor: default; }
+.fj-board--over .fj-hole:hover { box-shadow: none; }
+
+/* Result: shown when no move is left */
+.fj-game__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.fj-game__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fj-game__field {
+  display: flex;
+  gap: var(--space-2);
+}
+.fj-game__field .fj-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fj-game__status {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.fj-game__status:empty { display: none; }
+.fj-game__status--error { color: var(--accent-text); }
+
+/* Read by screen readers, not shown */
+.fj-game__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Text input: 40px high like the button */
+.fj-input {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 var(--space-3);
+  font-family: var(--font-sans);
+  /* 16px keeps mobile browsers from zooming in on focus */
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  transition: border-color 120ms ease-out;
+}
+.fj-input::placeholder { color: var(--ink-muted); opacity: 1; }
+.fj-input:hover { border-color: var(--ink); }
+.fj-input[aria-invalid="true"] { border-color: var(--accent-text); }
+.fj-input:read-only { color: var(--ink-muted); }
+
+/* Leaderboard */
+.fj-leaderboard {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.fj-leaderboard__note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+/* Two classes deep, so these win over the prose table rules the page also has */
+.fj-leaderboard .fj-leaderboard__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.fj-leaderboard .fj-leaderboard__table th,
+.fj-leaderboard .fj-leaderboard__table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.fj-leaderboard .fj-leaderboard__table th:first-child,
+.fj-leaderboard .fj-leaderboard__table td:first-child { padding-left: 0; }
+.fj-leaderboard .fj-leaderboard__table th:last-child,
+.fj-leaderboard .fj-leaderboard__table td:last-child { padding-right: 0; }
+.fj-leaderboard .fj-leaderboard__table th {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom-color: var(--line-strong);
+}
+.fj-leaderboard .fj-leaderboard__rank {
+  width: 1%;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+.fj-leaderboard .fj-leaderboard__name { overflow-wrap: anywhere; }
+.fj-leaderboard .fj-leaderboard__table .fj-leaderboard__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* How-to video */
+.fj-traps__video {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}

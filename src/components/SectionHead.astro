@@ -1,0 +1,17 @@
+---
+interface Props {
+  /** Id of the heading, for the section's `aria-labelledby`. */
+  id: string;
+  title: string;
+  /** One quiet way onward, shown at the right. */
+  more?: { href: string; label: string } | undefined;
+}
+
+const { id, title, more } = Astro.props;
+---
+
+<div class="fj-section__head">
+  <h2 class="fj-section__title" id={id}>{title}</h2>
+  {more && <a class="fj-link fj-link--arrow fj-section__more" href={more.href}>{more.label}</a>}
+  <slot />
+</div>

@@ -1,0 +1,89 @@
+/* filipjelic.com: the CV's print layout. The PDF download is printed from it. */
+
+/* Print-only header: name and contacts, hidden on screen */
+.fj-print-header { display: none; }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+
+  /* Light colours on a white ground, whatever theme is picked on screen */
+  html[data-theme] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-raised: #ffffff;
+    --bg-sunken: #eceef2;
+    --line: #dcdfe6;
+    --line-strong: #7d8798;
+    --ink: #10182b;
+    --ink-muted: #556077;
+    --accent: #ff5a1f;
+    --accent-on: #10182b;
+    --accent-text: #b53a05;
+    --accent-soft: #ffe9dc;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* The screen layout, scaled to the sheet: 14px text prints at 9pt */
+  .fj-frame {
+    min-height: 0;
+    zoom: 0.86;
+  }
+  .fj-shell { max-width: none; padding-inline: 0; }
+
+  .fj-nav,
+  .fj-footer,
+  .fj-actions,
+  .fj-button,
+  .fj-screen-only { display: none; }
+
+  /* Tight tracking on headings drops the word spaces from the PDF's text */
+  .display,
+  .title,
+  .heading,
+  .subheading,
+  .fj-section__title,
+  .fj-role__title { letter-spacing: normal; }
+
+  .fj-print-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .fj-print-header__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-6);
+  }
+  .fj-print-header__contacts a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Full sheet width, so the title sits on one line */
+  .fj-page-head,
+  .fj-page-head--wide {
+    max-width: none;
+    gap: var(--space-3);
+    padding: var(--space-6) 0 var(--space-8);
+  }
+
+  /* Main column and rail side by side, never stacked */
+  .fj-columns {
+    flex-wrap: nowrap;
+    gap: var(--space-8);
+    padding-bottom: 0;
+  }
+  .fj-columns__main.fj-stack--16 { gap: var(--space-8); }
+  .fj-columns__rail.fj-stack--12 { gap: var(--space-8); }
+  .fj-section__head { margin-bottom: var(--space-2); }
+  .fj-role { padding: var(--space-3) 0; }
+
+  .fj-role { break-inside: avoid; }
+  .fj-section__head { break-after: avoid; }
+}

@@ -1,0 +1,147 @@
+/* filipjelic.com: the layout values the design sets in inline style attributes, as classes.
+   Same values, same tokens. Load after site.css. */
+
+/* Frame: a full-height column. The shell grows to fill it, so the footer sits at the bottom. */
+.fj-frame {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.fj-frame > .fj-shell {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flush: type classes carry no margin reset of their own */
+.fj-flush { margin: 0; }
+.fj-muted { color: var(--ink-muted); }
+
+/* Stack: a column with one gap */
+.fj-stack { display: flex; flex-direction: column; }
+.fj-stack--2 { gap: var(--space-2); }
+.fj-stack--3 { gap: var(--space-3); }
+.fj-stack--4 { gap: var(--space-4); }
+.fj-stack--6 { gap: var(--space-6); }
+.fj-stack--8 { gap: var(--space-8); }
+.fj-stack--12 { gap: var(--space-12); }
+.fj-stack--16 { gap: var(--space-16); }
+
+/* Page head: label, title and lead at the top of a page */
+.fj-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  padding: var(--space-24) 0 var(--space-12);
+}
+.fj-page-head--wide {
+  gap: var(--space-6);
+  padding-bottom: var(--space-16);
+}
+
+/* Hero: the home page's intro and facts */
+.fj-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-12) 0 var(--space-16);
+}
+.fj-hero__intro {
+  flex: 999 1 480px;
+  min-width: 0;
+  max-width: 840px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.fj-hero__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.fj-hero__facts {
+  flex: 1 1 336px;
+  min-width: 0;
+  max-width: 376px;
+  background: transparent;
+}
+.fj-now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.fj-avatar {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  box-sizing: border-box;
+  object-fit: cover;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+/* Actions: a row of buttons under a lead */
+.fj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* Band: a full-width section with room under it */
+.fj-band { padding-bottom: var(--space-16); }
+
+/* Timeline: the career strip scrolls sideways on narrow screens */
+.fj-scroll-x { overflow-x: auto; }
+.fj-timeline {
+  min-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Columns: a reading column and a rail */
+.fj-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding-bottom: var(--space-24);
+}
+.fj-columns__main {
+  flex: 999 1 480px;
+  min-width: 0;
+  max-width: var(--measure);
+}
+.fj-columns__rail {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+/* Reading: a single column page body */
+.fj-reading {
+  max-width: var(--measure);
+  padding-bottom: var(--space-24);
+}
+
+/* Tags: a wrapping row of tags */
+.fj-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.fj-facts dd.fj-facts__value--tags { gap: var(--space-2); }
+
+/* Row links: the onward links under an experiment row */
+.fj-row__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-3);
+  font-size: 14px;
+  line-height: 1.5;
+}

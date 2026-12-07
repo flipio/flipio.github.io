@@ -1,5 +1,0 @@
-pipeline:
-  build:
-    image: jekyll/jekyll
-    commands:
-      - jekyll build

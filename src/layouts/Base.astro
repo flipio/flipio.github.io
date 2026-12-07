@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/instrument-sans/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@/styles/tokens.css';
+import '@/styles/components.css';
+import '@/styles/site.css';
+import '@/styles/layout.css';
+import '@/styles/extras.css';
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import { site, type Section } from '@/data/site';
+
+interface Props {
+  /** Page title. Left out on the home page, whose title is the site name. */
+  title?: string | undefined;
+  description?: string | undefined;
+  current?: Section | undefined;
+  /** Open Graph type: posts are articles. */
+  ogType?: 'website' | 'article';
+  /** False for pages that have no address of their own, such as the 404 page. */
+  indexable?: boolean;
+}
+
+const { title, description = site.description, current, ogType = 'website', indexable = true } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = indexable ? new URL(Astro.url.pathname, Astro.site ?? site.url).href : undefined;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Apply the stored theme before anything paints, so the page never flashes the other one.
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="fj-frame">
+      <div class="fj-shell">
+        <Nav current={current} />
+        <slot />
+        <Footer />
+      </div>
+    </div>
+  </body>
+</html>

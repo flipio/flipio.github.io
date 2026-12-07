@@ -1,0 +1,113 @@
+---
+import PersonJsonLd from '@/components/PersonJsonLd.astro';
+import Role from '@/components/Role.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import { cv } from '@/data/cv';
+import { mailto, site } from '@/data/site';
+import Base from '@/layouts/Base.astro';
+import { currentRole } from '@/lib/timeline';
+// After the layout, so the print rules come after the styles they override.
+import '@/styles/print.css';
+
+const role = currentRole(cv.experience);
+const firstYear = Math.min(...cv.experience.map((entry) => Number(entry.start.slice(0, 4))));
+const { github, linkedin, twitter } = site.social;
+const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
+---
+
+<Base title="CV" description={cv.summary} current="cv">
+  <PersonJsonLd slot="head" />
+
+  <div class="fj-print-header">
+    <p class="heading fj-flush">{site.name}</p>
+    <p class="small fj-flush fj-print-header__contacts">
+      <a href={mailto}>{site.email}</a>
+      <a href={site.url}>{bareUrl(site.url)}</a>
+      <a href={github.url}>{bareUrl(github.url)}</a>
+      <a href={linkedin.url}>{bareUrl(linkedin.url)}</a>
+    </p>
+  </div>
+
+  <header class="fj-page-head fj-page-head--wide">
+    <div class="fj-stack fj-stack--4">
+      <p class="label fj-flush">CV</p>
+      <h1 class="title fj-flush">{role.role} at {role.org}</h1>
+    </div>
+    <p class="lead fj-flush">{cv.summary}</p>
+    <div class="fj-actions">
+      <a class="fj-button fj-button--primary" href="/filip-jelic-cv.pdf" download>Download PDF</a>
+      <a class="fj-button" href={mailto}>Email me</a>
+    </div>
+  </header>
+
+  <main class="fj-columns">
+    <div class="fj-columns__main fj-stack fj-stack--16">
+      <section aria-labelledby="cv-experience">
+        <SectionHead id="cv-experience" title="Experience">
+          <span class="label">{firstYear} – now</span>
+        </SectionHead>
+        <div>
+          {
+            cv.experience.map((entry) => (
+              <Role
+                dates={`${entry.start} – ${entry.end ?? 'now'}`}
+                title={entry.role}
+                org={entry.org}
+                text={entry.text}
+                highlights={entry.highlights}
+              />
+            ))
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="cv-education">
+        <SectionHead id="cv-education" title="Education" />
+        <div>
+          {cv.education.map((entry) => <Role dates={entry.when} title={entry.title} text={entry.text} />)}
+        </div>
+      </section>
+    </div>
+
+    <aside class="fj-columns__rail fj-stack fj-stack--12">
+      <section aria-labelledby="cv-skills">
+        <SectionHead id="cv-skills" title="Skills" />
+        <div class="fj-stack fj-stack--6">
+          {
+            cv.skills.map((group) => (
+              <div class="fj-stack fj-stack--2">
+                <p class="label fj-flush">{group.group}</p>
+                <div class="fj-tags">
+                  {group.items.map((item) => (
+                    <span class="fj-tag">{item}</span>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="cv-outside">
+        <SectionHead id="cv-outside" title="Outside work" />
+        <p class="small fj-flush fj-muted">{cv.outside}</p>
+      </section>
+
+      <section class="fj-screen-only" aria-labelledby="cv-elsewhere">
+        <SectionHead id="cv-elsewhere" title="Elsewhere" />
+        <ul class="fj-list">
+          {
+            [github, linkedin, twitter].map((link) => (
+              <li>
+                <a class="fj-link fj-link--external" href={link.url}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+          <li><a class="fj-link" href={mailto}>{site.email}</a></li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+</Base>

@@ -1,0 +1,28 @@
+---
+interface Props {
+  dates: string;
+  title: string;
+  org?: string | undefined;
+  text: string;
+  highlights?: string[] | undefined;
+}
+
+const { dates, title, org, text, highlights = [] } = Astro.props;
+---
+
+<article class="fj-role">
+  <div class="fj-role__dates">{dates}</div>
+  <div>
+    <h3 class="fj-role__title">{title}{org && <Fragment> <span class="fj-role__org">· {org}</span></Fragment>}</h3>
+    <p class="fj-role__text">{text}</p>
+    {
+      highlights.length > 0 && (
+        <ul class="fj-role__list">
+          {highlights.map((highlight) => (
+            <li>{highlight}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

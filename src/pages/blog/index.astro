@@ -1,0 +1,32 @@
+---
+import PostItem from '@/components/PostItem.astro';
+import { site } from '@/data/site';
+import Base from '@/layouts/Base.astro';
+import { getPosts, groupByYear, postCount } from '@/lib/posts';
+
+const groups = groupByYear(await getPosts());
+---
+
+<Base title="Blog" description={site.blog.lead} current="blog">
+  <header class="fj-page-head">
+    <h1 class="title fj-flush">Blog</h1>
+    <p class="lead fj-flush">{site.blog.lead}</p>
+  </header>
+
+  <main class="fj-reading fj-stack fj-stack--12">
+    {
+      groups.map((group) => (
+        <section aria-labelledby={`blog-${group.year}`} class="fj-stack fj-stack--3">
+          <h2 class="label fj-flush" id={`blog-${group.year}`}>
+            {group.year} · {postCount(group.posts.length)}
+          </h2>
+          <div>
+            {group.posts.map((post) => (
+              <PostItem post={post} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </main>
+</Base>

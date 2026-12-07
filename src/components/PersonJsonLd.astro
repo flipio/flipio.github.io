@@ -1,0 +1,21 @@
+---
+import { cv } from '@/data/cv';
+import { site } from '@/data/site';
+import { currentRole } from '@/lib/timeline';
+
+const role = currentRole(cv.experience);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: `${site.url}/`,
+  email: `mailto:${site.email}`,
+  jobTitle: role.role,
+  worksFor: { '@type': 'Organization', name: role.org, ...(role.orgUrl ? { url: role.orgUrl } : {}) },
+  sameAs: Object.values(site.social).map((link) => link.url),
+};
+// Escape `<` so the JSON can never close the script element.
+const json = JSON.stringify(person).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />
