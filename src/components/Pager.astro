@@ -1,0 +1,23 @@
+---
+interface Props {
+  /** The next older post, when there is one. */
+  next?: { href: string; title: string; minutes: number } | undefined;
+}
+
+const { next } = Astro.props;
+---
+
+<nav class="fj-pager" aria-label="More posts">
+  <a class="fj-pager__item" href="/blog/">
+    <span class="fj-pager__label">All posts</span>
+    <span class="fj-pager__title">Blog</span>
+  </a>
+  {
+    next && (
+      <a class="fj-pager__item" href={next.href}>
+        <span class="fj-pager__label">Next · {next.minutes} min</span>
+        <span class="fj-pager__title">{next.title}</span>
+      </a>
+    )
+  }
+</nav>

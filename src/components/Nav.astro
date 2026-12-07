@@ -1,0 +1,51 @@
+---
+import type { Section } from '@/data/site';
+
+interface Props {
+  current?: Section | undefined;
+}
+
+const { current } = Astro.props;
+
+const links: { section: Section; href: string; label: string }[] = [
+  { section: 'cv', href: '/cv/', label: 'CV' },
+  { section: 'blog', href: '/blog/', label: 'Blog' },
+  { section: 'experiments', href: '/experiments/', label: 'Experiments' },
+];
+
+const currentAttr = (section: Section) => (section === current ? 'page' : undefined);
+---
+
+<nav class="fj-nav" aria-label="Main">
+  <a class="fj-nav__brand" href="/" aria-current={currentAttr('home')}>Filip Jelic</a>
+  <ul class="fj-nav__links">
+    {
+      links.map((link) => (
+        <li>
+          <a class="fj-nav__link" href={link.href} aria-current={currentAttr(link.section)}>
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <button type="button" class="fj-nav__link" aria-label="Switch colour theme" data-theme-toggle>
+        <span class="fj-theme-toggle__dark">Dark</span><span class="fj-theme-toggle__light">Light</span>
+      </button>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  toggle?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Storage can be blocked. The switch still applies to this page.
+    }
+  });
+</script>

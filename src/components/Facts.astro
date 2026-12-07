@@ -1,0 +1,44 @@
+---
+export interface Fact {
+  term: string;
+  text?: string | undefined;
+  links?: { href: string; label: string; external?: boolean }[] | undefined;
+  tags?: { label: string; href?: string | undefined }[] | undefined;
+}
+
+interface Props {
+  /** Rows to show. Falsy entries are skipped, so optional rows can be written inline. */
+  facts: (Fact | false | null | undefined)[];
+  class?: string | undefined;
+}
+
+const { facts, class: className } = Astro.props;
+const rows = facts.filter((fact): fact is Fact => Boolean(fact));
+---
+
+<dl class:list={['fj-facts', className]}>
+  {
+    rows.map((fact) => (
+      <div class="fj-facts__row">
+        <dt>{fact.term}</dt>
+        <dd class:list={[{ 'fj-facts__value--tags': fact.tags }]}>
+          {fact.text}
+          {fact.links?.map((link) => (
+            <a class:list={['fj-link', { 'fj-link--external': link.external }]} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+          {fact.tags?.map((tag) =>
+            tag.href ? (
+              <a class="fj-tag" href={tag.href}>
+                {tag.label}
+              </a>
+            ) : (
+              <span class="fj-tag">{tag.label}</span>
+            ),
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

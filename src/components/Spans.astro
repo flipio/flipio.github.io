@@ -1,0 +1,35 @@
+---
+import type { TimelineSegment } from '@/lib/timeline';
+
+interface Props {
+  segments: TimelineSegment[];
+}
+
+const { segments } = Astro.props;
+const firstYear = segments[0]?.startYear;
+const flex = (segment: TimelineSegment) => `flex: ${segment.weight} 1 0;`;
+---
+
+<div class="fj-scroll-x">
+  <div class="fj-timeline">
+    <ol class="fj-spans" aria-label={`Career timeline, ${firstYear} to now`}>
+      {
+        segments.map((segment) => (
+          <li class:list={['fj-span', { 'fj-span--now': segment.isNow }]} style={flex(segment)} title={segment.title}>
+            <span class="fj-span__org">{segment.isNow ? `${segment.org} · now` : segment.org}</span>
+            <span class="fj-span__role">{segment.role}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="fj-spans" aria-hidden="true">
+      {
+        segments.map((segment) => (
+          <span class="fj-span fj-span--tick" style={flex(segment)}>
+            {segment.startYear}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>

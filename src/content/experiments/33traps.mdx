@@ -1,0 +1,40 @@
+---
+title: 33 Traps
+description: A game inspired by the 33 Traps board game.
+meta: Game
+cta: Play 33 Traps
+order: 1
+stack: [TypeScript, React]
+repo: https://github.com/flipio/flipio.github.io/tree/master/src/experiments/33traps
+---
+
+import Game from '@/experiments/33traps/Game';
+import Leaderboard from '@/experiments/33traps/Leaderboard';
+import howToVideo from '@/experiments/33traps/how-to.mp4';
+
+<div class="fj-traps">
+  <Game client:load />
+  <Leaderboard client:load />
+</div>
+
+## How to play
+
+Click on a peg (it becomes automatically selected) and move it to an empty hole. By doing so you are "eating" the peg that is being jumped over. Continue in that fashion until you have reached the goal.
+The goal is to have only one peg left. You can only "jump" over 1 peg at a time.
+
+<video
+  class="fj-traps__video"
+  src={howToVideo}
+  width="480"
+  height="422"
+  muted
+  loop
+  playsinline
+  controls
+  preload="metadata"
+  aria-label="How to play: a peg jumps over its neighbour into the empty hole behind it"
+></video>
+
+## About the game
+
+Inspired by family, heirloom, friendship, love and respect, I have recreated this game for everybody to play, relax and enjoy, while explicitly declaring I do not possess any rights regarding the original idea, creative design, rules of the game or the logic behind it.

@@ -1,0 +1,24 @@
+---
+import { formatDay } from '@/lib/dates';
+import { postUrl, type Post } from '@/lib/posts';
+import { readingMinutes } from '@/lib/reading-time';
+
+interface Props {
+  post: Post;
+  /** Heading level of the title, to fit the page's outline. */
+  level?: 2 | 3;
+}
+
+const { post, level = 3 } = Astro.props;
+const day = formatDay(post.data.date);
+const Heading = `h${level}` as const;
+---
+
+<a class="fj-post" href={postUrl(post)}>
+  <time class="fj-post__date" datetime={day}>{day}</time>
+  <div class="fj-post__main">
+    <Heading class="fj-post__title">{post.data.title}</Heading>
+    <p class="fj-post__excerpt">{post.data.description}</p>
+  </div>
+  <span class="fj-post__meta">{readingMinutes(post.body ?? '')} min</span>
+</a>

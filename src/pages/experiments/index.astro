@@ -1,0 +1,34 @@
+---
+import Row from '@/components/Row.astro';
+import { site } from '@/data/site';
+import Base from '@/layouts/Base.astro';
+import { experimentUrl, getExperiments, listedExperiments } from '@/lib/experiments';
+
+const experiments = listedExperiments(await getExperiments());
+---
+
+<Base title="Experiments" description={site.experiments.lead} current="experiments">
+  <header class="fj-page-head">
+    <h1 class="title fj-flush">Experiments</h1>
+    <p class="lead fj-flush">{site.experiments.lead}</p>
+  </header>
+
+  <main class="fj-reading">
+    {
+      experiments.map((experiment) => (
+        <Row title={experiment.data.title} text={experiment.data.description} meta={experiment.data.meta} level={2}>
+          <div class="fj-row__links">
+            <a class="fj-link fj-link--arrow" href={experimentUrl(experiment)}>
+              {experiment.data.cta}
+            </a>
+            {experiment.data.repo && (
+              <a class="fj-link fj-link--external" href={experiment.data.repo}>
+                Source on GitHub
+              </a>
+            )}
+          </div>
+        </Row>
+      ))
+    }
+  </main>
+</Base>

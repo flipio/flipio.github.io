@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+  text: string;
+  /** Short fact at the right, such as "Game". */
+  meta: string;
+  /** When set, the whole row is a link. Otherwise it is an article and the slot holds its links. */
+  href?: string | undefined;
+  /** Heading level of the title, to fit the page's outline. */
+  level?: 2 | 3;
+}
+
+const { title, text, meta, href, level = 3 } = Astro.props;
+const Element = href ? 'a' : 'article';
+const Heading = `h${level}` as const;
+---
+
+<Element class="fj-row" href={href}>
+  <div>
+    <Heading class="fj-row__title">{title}</Heading>
+    <p class="fj-row__text">{text}</p>
+    <slot />
+  </div>
+  <span class="fj-row__meta">{meta}</span>
+</Element>

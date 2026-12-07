@@ -1,0 +1,292 @@
+/* filipjelic.com: pieces the site needs that the design system does not have yet.
+   Proposed additions. Every colour, space and radius is an existing token. Load after components/bundle.css. */
+
+/* Shell: the page-wide column with the system's gutters */
+.fj-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--space-6));
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+@media (min-width: 600px) {
+  .fj-shell { padding-inline: var(--space-6); }
+}
+
+/* SectionHead: a heading with one quiet way onward */
+.fj-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 var(--space-4);
+}
+.fj-section__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.fj-section__more { font-size: 14px; line-height: 1.5; }
+
+/* Role: one row of the CV timeline. Mirrors PostItem. */
+.fj-role {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  column-gap: var(--space-6);
+  row-gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--line);
+}
+.fj-role:last-child { border-bottom: 1px solid var(--line); }
+.fj-role__dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+.fj-role__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+.fj-role__org { font-weight: 400; color: var(--ink-muted); }
+.fj-role__text { margin: var(--space-1) 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
+.fj-role__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0 0 0 var(--space-4);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+@media (max-width: 560px) {
+  .fj-role { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Facts: a key and value sheet for things that are data */
+.fj-facts {
+  margin: 0;
+  padding: 0 var(--space-6);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.fj-facts__row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+.fj-facts__row:first-child { border-top: 0; }
+.fj-facts dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.fj-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Prose: running text of a post */
+.fj-prose { max-width: var(--measure); font-size: 16px; line-height: 1.65; }
+.fj-prose > * { margin: 0; }
+.fj-prose > * + * { margin-top: var(--space-6); }
+.fj-prose > h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.fj-prose > * + h2 { margin-top: var(--space-12); }
+
+/* PlainList: short lists of links in a rail */
+.fj-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Pager: onward from the end of a post */
+.fj-pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-6) var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.fj-pager__item { display: flex; flex-direction: column; gap: var(--space-1); color: var(--ink); text-decoration: none; }
+.fj-pager__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.fj-pager__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  transition: color 120ms ease-out;
+}
+.fj-pager__item:hover .fj-pager__title { color: var(--accent-text); }
+
+/* Row: a compact entry. Title and one line on the left, a mono fact on the right. */
+.fj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-6);
+  row-gap: var(--space-1);
+  align-items: baseline;
+  padding: var(--space-4) 0;
+  color: var(--ink);
+  text-decoration: none;
+  border-top: 1px solid var(--line);
+}
+.fj-row:last-child { border-bottom: 1px solid var(--line); }
+.fj-row__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  transition: color 120ms ease-out;
+}
+.fj-row__org { font-weight: 400; color: var(--ink-muted); }
+a.fj-row:hover .fj-row__title { color: var(--accent-text); }
+.fj-row__text { margin: var(--space-1) 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
+.fj-row__meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+@media (max-width: 560px) {
+  .fj-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Dot: a small square marker for "now". The only thing in the system that moves. */
+.fj-dot {
+  display: inline-block;
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fj-dot { animation: fj-dot-blink 2.4s ease-in-out infinite; }
+}
+@keyframes fj-dot-blink {
+  50% { opacity: 0.35; }
+}
+
+/* Spans: a strip of time, each segment as wide as it lasted */
+.fj-spans {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fj-span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--space-16);
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  transition: border-color 120ms ease-out;
+}
+.fj-span:hover { border-color: var(--line-strong); }
+.fj-span__org,
+.fj-span__role { display: block; overflow: hidden; text-overflow: ellipsis; }
+.fj-span__org { color: var(--ink); }
+.fj-span--now,
+.fj-span--now:hover { background: var(--accent-soft); border-color: transparent; }
+.fj-span--now .fj-span__org { color: var(--accent-text); }
+.fj-span--now .fj-span__role { color: var(--ink); }
+.fj-span--tick,
+.fj-span--tick:hover {
+  display: block;
+  height: auto;
+  overflow: visible;
+  background: none;
+  border-color: transparent;
+}
+
+/* Footer */
+.fj-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-top: auto;
+  padding: var(--space-8) 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--line);
+}
+.fj-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

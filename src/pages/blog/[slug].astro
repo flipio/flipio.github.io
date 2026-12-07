@@ -1,0 +1,74 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Facts from '@/components/Facts.astro';
+import Pager from '@/components/Pager.astro';
+import Base from '@/layouts/Base.astro';
+import { formatDay } from '@/lib/dates';
+import { getPosts, nextPost, postUrl, tagUrl, type Post } from '@/lib/posts';
+import { readingMinutes } from '@/lib/reading-time';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, next: nextPost(posts, post) } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+  next: Post | undefined;
+}
+
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+const day = formatDay(post.data.date);
+const minutes = readingMinutes(post.body ?? '');
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<Base title={post.data.title} description={post.data.description} current="blog" ogType="article">
+  <header class="fj-page-head">
+    <p class="label fj-flush">{day} · {minutes} min read</p>
+    <h1 class="title fj-flush">{post.data.title}</h1>
+  </header>
+
+  <main class="fj-columns">
+    <div class="fj-columns__main fj-stack fj-stack--16">
+      <article class="fj-prose">
+        <Content />
+      </article>
+
+      <Pager
+        next={next && { href: postUrl(next), title: next.data.title, minutes: readingMinutes(next.body ?? '') }}
+      />
+    </div>
+
+    <aside class="fj-columns__rail fj-stack fj-stack--8">
+      <Facts
+        facts={[
+          { term: 'Published', text: day },
+          { term: 'Reading', text: `${minutes} min` },
+          post.data.tags.length > 0 && {
+            term: 'Tags',
+            tags: post.data.tags.map((tag) => ({ label: tag, href: tagUrl(tag) })),
+          },
+        ]}
+      />
+      {
+        sections.length > 0 && (
+          <div class="fj-stack fj-stack--3">
+            <p class="label fj-flush">On this page</p>
+            <ul class="fj-list">
+              {sections.map((heading) => (
+                <li>
+                  <a class="fj-link fj-link--quiet" href={`#${heading.slug}`}>
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </main>
+</Base>

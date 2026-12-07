@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Facts from '@/components/Facts.astro';
+import Base from '@/layouts/Base.astro';
+import { getExperiments, hasPage, type Experiment } from '@/lib/experiments';
+
+export const getStaticPaths = (async () => {
+  const experiments = await getExperiments();
+  return experiments
+    .filter(hasPage)
+    .map((experiment) => ({ params: { slug: experiment.id }, props: { experiment } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  experiment: Experiment;
+}
+
+const { experiment } = Astro.props;
+const { title, description, meta, stack, repo } = experiment.data;
+const { Content } = await render(experiment);
+---
+
+<Base title={title} description={description} current="experiments">
+  <header class="fj-page-head">
+    <p class="label fj-flush">{meta}</p>
+    <h1 class="title fj-flush">{title}</h1>
+    <p class="lead fj-flush">{description}</p>
+  </header>
+
+  <main class="fj-columns">
+    <div class="fj-columns__main">
+      <article class="fj-prose">
+        <Content />
+      </article>
+    </div>
+
+    <aside class="fj-columns__rail">
+      <Facts
+        facts={[
+          { term: 'Kind', text: meta },
+          stack.length > 0 && { term: 'Stack', tags: stack.map((label) => ({ label })) },
+          repo ? { term: 'Source', links: [{ href: repo, label: 'GitHub', external: true }] } : undefined,
+        ]}
+      />
+    </aside>
+  </main>
+</Base>
