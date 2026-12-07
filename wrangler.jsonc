@@ -27,11 +27,16 @@
     }
   ],
   "vars": {
-    // Other origins allowed to call the API from a browser, comma-separated. The site itself is same-origin
-    // and needs no entry. An entry ending in `:*` allows that scheme and host on any port (the local dev server).
-    "ALLOWED_ORIGINS": "http://localhost:*,http://127.0.0.1:*"
+    // The page origins the API answers, comma-separated. This is production's list: local runs take theirs
+    // from .dev.vars, which overrides it.
+    "ALLOWED_ORIGINS": "https://filipjelic.com",
+    // The public site key of the Turnstile widget for filipjelic.com (Cloudflare dashboard, Turnstile). Public, not a
+    // secret. While it is empty no score can be saved. Local runs take a test key from .dev.vars.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGkSXIIYiKvfTPfg"
   }
   // No `routes`: filipjelic.com is attached to this Worker once in the Cloudflare dashboard (README, "Deployment"),
-  // and deploys leave it alone. The Worker also answers on its workers.dev address.
-  // Secret, not set here: IP_SALT (`npx wrangler secret put IP_SALT`). For local runs copy .dev.vars.example to .dev.vars.
+  // and deploys leave it alone. The Worker also answers on its workers.dev address, but the API refuses pages
+  // loaded from there.
+  // Secrets, not set here: IP_SALT, TICKET_SECRET and TURNSTILE_SECRET (`npx wrangler secret put <NAME>`, see README.md,
+  // "Deployment"). For local runs copy .dev.vars.example to .dev.vars.
 }

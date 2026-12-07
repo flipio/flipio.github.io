@@ -24,11 +24,17 @@ describe('33traps validate', () => {
 
   it('accepts a finished legal game and scores it by the pegs left', () => {
     const result = rules.validate({ nickname: 'Filip', moves: PERFECT_GAME, durationMs: 93_000 });
-    expect(result).toEqual({ ok: true, score: 1, durationMs: 93_000, meta: PERFECT_GAME });
+    expect(result).toEqual({ ok: true, score: 1, durationMs: 93_000, meta: PERFECT_GAME, minPlayMs: 9_300 });
   });
 
   it('accepts a game that ended early, without a duration', () => {
-    expect(rules.validate({ moves: SHORT_GAME })).toEqual({ ok: true, score: 26, durationMs: null, meta: SHORT_GAME });
+    expect(rules.validate({ moves: SHORT_GAME })).toEqual({
+      ok: true,
+      score: 26,
+      durationMs: null,
+      meta: SHORT_GAME,
+      minPlayMs: 1_800,
+    });
     expect(rules.validate({ moves: SHORT_GAME, durationMs: null })).toMatchObject({ ok: true, durationMs: null });
   });
 

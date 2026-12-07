@@ -88,28 +88,39 @@ The 33 Traps leaderboard is a small API in `api/`, with a [D1](https://developer
 
 | Request | What it does |
 | --- | --- |
-| `GET /api/scores/:game?limit=20` | The best scores, `limit` 1 to 50 |
-| `POST /api/scores/:game` | Stores a score. The body is `{ nickname, moves, durationMs }`; the API replays the moves with the game's own rules and computes the score itself |
+| `GET /api/scores/:game?limit=20&offset=0` | The best scores: `limit` 1 to 50, `offset` rows skipped from the top. The reply has the scores in `data` and the number of all scores in `total` |
+| `POST /api/scores/:game` | Stores a score. The body is `{ nickname, moves, durationMs, ticket, turnstileToken }`; the API replays the moves with the game's own rules and computes the score itself |
+| `POST /api/tickets/:game` | A ticket for a game that has just started, and the Turnstile widget's site key. The page asks at the game's first move |
 
-Five scores a minute per address at most. The site calls the API from its own origin. `ALLOWED_ORIGINS` (`wrangler.jsonc`) lists other origins that may call it from a browser: the local dev server on any port (`http://localhost:*` and `http://127.0.0.1:*`).
+Five scores a minute per address at most.
+
+The API answers only pages whose origin is in `ALLOWED_ORIGINS`: `https://filipjelic.com` in production (`wrangler.jsonc`), and `localhost` or `127.0.0.1` on any port in local runs (`.dev.vars`). Everything else gets `403`: other sites, pages on the `workers.dev` address, an address typed into the browser, and requests that do not say where they come from. It tells by the `Origin` header, else `Sec-Fetch-Site: same-origin`, else the origin of the `Referer`. This is not authentication: a program that fakes a browser's headers gets through, and then meets the replay of moves and the rate limit.
+
+Saving a score also needs two things such a program does not have. A game ticket: signed by the Worker, issued at the game's first move, accepted when it is at least 300 ms a move old and at most a day, and good for one score. And a [Turnstile](https://developers.cloudflare.com/turnstile/) token from the widget on the score form, which the API checks with Cloudflare. Reading the leaderboard needs neither. When `TICKET_SECRET`, `TURNSTILE_SECRET` or `TURNSTILE_SITE_KEY` is missing, no score is saved.
 
 | Path | What lives there |
 | --- | --- |
-| `wrangler.jsonc` | Worker config: name, static files, D1 binding `DB`, allowed origins |
+| `wrangler.jsonc` | Worker config: name, static files, D1 binding `DB`, allowed origins, Turnstile site key |
 | `api/migrations/` | Database schema, applied in order |
-| `api/src/index.ts` | Routing, CORS, validation, rate limit |
+| `api/src/index.ts` | Routing, the origin check, CORS, validation, rate limit |
+| `api/src/origins.ts` | Which page a request comes from, and whether its origin is allowed |
 | `api/src/games.ts` | One entry per game: score order and how to check a submission |
 | `api/src/scores.ts` | The database queries |
+| `api/src/tickets.ts` | Game tickets: issued signed, read back and checked |
+| `api/src/turnstile.ts` | Asks Cloudflare whether a Turnstile token is genuine |
+| `src/experiments/33traps/turnstile.ts` | The Turnstile widget on the score form |
 | `src/experiments/33traps/engine.ts` | The 33 Traps rules, shared by the game and the API |
 
 Run it locally, no Cloudflare account needed:
 
 ```sh
-cp .dev.vars.example .dev.vars   # once: the IP_SALT secret for local runs
+cp .dev.vars.example .dev.vars   # once: the IP_SALT and ticket secrets, the allowed origins and Cloudflare's Turnstile test keys for local runs
 npm run db:migrate:local         # once, and after adding a migration
 npm run build
 npm run preview                  # site and API at http://localhost:8787
 ```
+
+A `.dev.vars` made before the origin check has no `ALLOWED_ORIGINS`, so local runs get production's list and the API refuses the local pages. One made before the score checks has no `TICKET_SECRET`, `TURNSTILE_SITE_KEY` or `TURNSTILE_SECRET`, so no score can be saved. Add the lines it lacks from `.dev.vars.example`.
 
 To work on the game with hot reload, keep that running and start the dev server against it in another terminal:
 
@@ -132,8 +143,16 @@ One-time setup, in order. None of it is needed to build or run locally.
 3. `npx wrangler d1 create filipjelic-api`. Put the `database_id` it prints into `wrangler.jsonc` and commit that. If wrangler offers to edit the config for you, decline; the binding is already there.
 4. `npm run db:migrate`
 5. `npm run deploy`. The first deploy asks you to choose a `workers.dev` subdomain, then prints the address, `https://filipjelic.<subdomain>.workers.dev`.
-6. `openssl rand -hex 32 | npx wrangler secret put IP_SALT`
-7. Open the `workers.dev` address. Check the pages, play 33 Traps and save a score.
+6. Cloudflare dashboard, Turnstile: add a widget for the hostname `filipjelic.com`, mode Managed. Put its site key into `TURNSTILE_SITE_KEY` in `wrangler.jsonc`, commit that, and run `npm run deploy` again.
+7. Set the three secrets. The last command asks for the widget's secret key: paste it.
+
+   ```sh
+   openssl rand -hex 32 | npx wrangler secret put IP_SALT
+   openssl rand -hex 32 | npx wrangler secret put TICKET_SECRET
+   npx wrangler secret put TURNSTILE_SECRET
+   ```
+
+8. Open the `workers.dev` address and check the pages. The leaderboard says it is unavailable there: the API only answers pages on `filipjelic.com`, so saving a score is checked in step 3.
 
 **2. Move the domain's DNS to Cloudflare. The old site keeps answering.**
 

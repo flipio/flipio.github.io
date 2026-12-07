@@ -3,7 +3,14 @@
 import { isFinished, pegsLeft, replay, type Move, type Pos } from '../../src/experiments/33traps/engine';
 
 export type Validation =
-  | { ok: true; score: number; durationMs: number | null; meta: unknown }
+  | {
+      ok: true;
+      score: number;
+      durationMs: number | null;
+      meta: unknown;
+      /** The least time, in ms, a person needs to play what was sent. */
+      minPlayMs: number;
+    }
   | { ok: false; error: string };
 
 export interface GameRules {
@@ -13,6 +20,8 @@ export interface GameRules {
 }
 
 const MAX_DURATION_MS = 86_400_000;
+/** The least time a person needs for one move: a move is two clicks or key presses. */
+const MIN_MS_PER_MOVE = 300;
 const MAX_MOVES = 31;
 const BOARD_SIZE = 7;
 
@@ -69,7 +78,13 @@ const thirtyThreeTraps: GameRules = {
     const duration = readDuration(body);
     if (!duration.ok) return invalid(`durationMs must be a whole number from 0 to ${MAX_DURATION_MS}.`);
 
-    return { ok: true, score: pegsLeft(result.board), durationMs: duration.value, meta: parsed };
+    return {
+      ok: true,
+      score: pegsLeft(result.board),
+      durationMs: duration.value,
+      meta: parsed,
+      minPlayMs: parsed.length * MIN_MS_PER_MOVE,
+    };
   },
 };
 

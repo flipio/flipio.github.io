@@ -1,6 +1,7 @@
 // Client for the scores API. The site finds it through PUBLIC_API_BASE, set at build time.
 // Without it the game still plays; the leaderboard says it is unavailable and no score is offered.
 import type { Move } from './engine';
+import { PAGE_SIZE } from './paging';
 
 export interface ScoreEntry {
   rank: number;
@@ -8,6 +9,12 @@ export interface ScoreEntry {
   score: number;
   durationMs: number | null;
   createdAt: string;
+}
+
+/** One page of the leaderboard, and how many scores there are in all. */
+export interface ScorePage {
+  scores: ScoreEntry[];
+  total: number;
 }
 
 export interface SavedScore {
@@ -21,14 +28,25 @@ export interface ScoreSubmission {
   nickname: string;
   moves: readonly Move[];
   durationMs: number | null;
+  /** The game's ticket, from `startGame`. */
+  ticket: string;
+  /** A token from the Turnstile widget, good for one submission. */
+  turnstileToken: string;
+}
+
+/** What saving one game's score needs from the API. */
+export interface GameTicket {
+  ticket: string;
+  /** The public key of the Turnstile widget to run before submitting. */
+  siteKey: string;
 }
 
 /** Fired on `window` after a score is saved, so the leaderboard can reload. */
 export const SCORES_CHANGED_EVENT = 'fj:33traps-scores-changed';
 
 const GAME = '33traps';
-const LEADERBOARD_SIZE = 20;
 const TIMEOUT_MS = 10_000;
+const UNEXPECTED_REPLY = 'The leaderboard sent an unexpected reply.';
 
 const configuredBase: unknown = import.meta.env.PUBLIC_API_BASE;
 const base = typeof configuredBase === 'string' ? configuredBase.trim().replace(/\/+$/, '') : '';
@@ -45,7 +63,13 @@ export class ScoresApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** A successful reply's body: `data`, and anything the API sends beside it, such as `total`. */
+interface Reply {
+  data: unknown;
+  [field: string]: unknown;
+}
+
+async function request(path: string, init: RequestInit = {}): Promise<Reply> {
   if (!apiConfigured) throw new ScoresApiError('The scores API is not configured.');
 
   let response: Response;
@@ -67,23 +91,47 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ScoresApiError(message, response.status);
   }
   if (typeof body !== 'object' || body === null || !('data' in body)) {
-    throw new ScoresApiError('The leaderboard sent an unexpected reply.', response.status);
+    throw new ScoresApiError(UNEXPECTED_REPLY, response.status);
   }
-  return body.data as T;
+  return body as Reply;
 }
 
-/** The top of the leaderboard, best first. */
-export function getScores(): Promise<ScoreEntry[]> {
-  return request<ScoreEntry[]>(`/scores/${GAME}?limit=${LEADERBOARD_SIZE}`);
+/** One page of the leaderboard, best first, counted from 1, with the number of all scores. */
+export async function getScores(page = 1): Promise<ScorePage> {
+  const { data, total } = await request(`/scores/${GAME}?limit=${PAGE_SIZE}&offset=${(page - 1) * PAGE_SIZE}`);
+  if (!Array.isArray(data) || typeof total !== 'number' || !Number.isInteger(total) || total < 0) {
+    throw new ScoresApiError(UNEXPECTED_REPLY);
+  }
+  return { scores: data as ScoreEntry[], total };
+}
+
+const isFilledText = (value: unknown): value is string => typeof value === 'string' && value !== '';
+
+/** Asks for the ticket of a game that has just started. */
+export async function startGame(): Promise<GameTicket> {
+  const { data } = await request(`/tickets/${GAME}`, { method: 'POST' });
+  const { ticket, siteKey } = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
+  if (!isFilledText(ticket) || !isFilledText(siteKey)) throw new ScoresApiError(UNEXPECTED_REPLY);
+  return { ticket, siteKey };
 }
 
 /** Sends a finished game. The API replays the moves and computes the score itself. */
-export async function submitScore({ nickname, moves, durationMs }: ScoreSubmission): Promise<SavedScore> {
-  const saved = await request<SavedScore>(`/scores/${GAME}`, {
+export async function submitScore({
+  nickname,
+  moves,
+  durationMs,
+  ticket,
+  turnstileToken,
+}: ScoreSubmission): Promise<SavedScore> {
+  const { data } = await request(`/scores/${GAME}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(durationMs === null ? { nickname, moves } : { nickname, moves, durationMs }),
+    body: JSON.stringify(
+      durationMs === null
+        ? { nickname, moves, ticket, turnstileToken }
+        : { nickname, moves, durationMs, ticket, turnstileToken },
+    ),
   });
   window.dispatchEvent(new Event(SCORES_CHANGED_EVENT));
-  return saved;
+  return data as SavedScore;
 }

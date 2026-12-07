@@ -1,5 +1,6 @@
-/* 33 Traps: the board, its controls, the text input and the leaderboard.
-   Built from the design system's tokens and components. Every colour, space and radius is a token. */
+/* 33 Traps: the board, its controls, the text input, the browser check on the score form, the leaderboard and its
+   dialog with every score. Built from the design system's tokens and components. Every colour, space and radius is
+   a token. */
 
 /* Play area: the game beside its leaderboard, stacked when the column is narrow */
 .fj-traps {
@@ -105,7 +106,17 @@
   color: var(--ink-muted);
 }
 .fj-game__status:empty { display: none; }
+/* Cloudflare's browser check, between the field row and the status line. The widget hides itself while it waits,
+   and then takes no room: the negative margin takes back the form's gap above it, so the box looks as it would
+   without it. While it asks the player to do something it shows here at its own size, left-aligned. */
+.fj-game__check {
+  display: flex;
+  margin-top: calc(-1 * var(--space-2));
+}
+.fj-game__check--asking { margin-top: 0; }
 .fj-game__status--error { color: var(--accent-text); }
+/* The result box stretches its children; the button keeps its own width */
+.fj-game__again { align-self: flex-start; }
 
 /* Read by screen readers, not shown */
 .fj-game__sr {
@@ -192,6 +203,77 @@
 .fj-leaderboard .fj-leaderboard__table .fj-leaderboard__num {
   text-align: right;
   white-space: nowrap;
+}
+/* The leaderboard stretches its children; the button keeps its own width */
+.fj-leaderboard__all { align-self: flex-start; }
+
+/* Dialog: every score, ten a page. No padding, and the panel fills it, so a click outside the panel is a click
+   on the backdrop. */
+.fj-dialog {
+  padding: 0;
+  width: min(480px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-4));
+  color: var(--ink);
+  background: var(--bg-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.fj-dialog::backdrop { background: color-mix(in srgb, var(--bg-sunken) 80%, transparent); }
+/* As tall as the dialog allows: head and foot keep their height, the body takes the rest and scrolls */
+.fj-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.fj-dialog__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.fj-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4);
+}
+/* One full page of the table, the header row and ten rows with their padding and lines, so the footer stays put
+   between a full page, a short last page and the notes */
+.fj-dialog__page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: calc(12px * 1.35 + 10 * 14px * 1.5 + 11 * (2 * var(--space-2) + 1px));
+}
+.fj-dialog__retry { align-self: flex-start; }
+/* The rows of the page on show fade while the next one loads. The delay keeps a fast reply from flickering. */
+.fj-dialog__body .fj-leaderboard__table { transition: opacity 120ms ease-out; }
+.fj-dialog__body[aria-busy="true"] .fj-leaderboard__table {
+  opacity: 0.5;
+  transition-delay: 150ms;
+}
+/* Previous left, Next right, the page text centred between them */
+.fj-dialog__foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.fj-dialog__foot > :first-child { justify-self: start; }
+.fj-dialog__foot > :last-child { justify-self: end; }
+.fj-dialog__foot .label { text-align: center; }
+/* The page behind stays put while the dialog is open: it does not scroll, and does not shift sideways */
+html:has(.fj-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 /* How-to video */

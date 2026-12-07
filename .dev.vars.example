@@ -1,1 +1,9 @@
 IP_SALT=change-me
+# The page origins the API answers in local runs: the dev server and `npm run preview`, on any port.
+ALLOWED_ORIGINS=http://localhost:*,http://127.0.0.1:*
+# Signs the game tickets that saving a score needs. Any text works locally.
+TICKET_SECRET=change-me
+# The Turnstile widget's site key: Cloudflare's published test key that always passes (developers.cloudflare.com/turnstile/troubleshooting/testing/).
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+# The Turnstile widget's secret key: Cloudflare's published test key that always passes (same page).
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
